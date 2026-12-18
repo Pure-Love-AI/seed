@@ -1,0 +1,55 @@
+# Pure Love Seed
+
+> A small mind with a big workshop. First workshop: **code**.
+
+Built by **Suat** ([@Suat-B](https://github.com/Suat-B)), **Murinchack**, and **DeepSeek V4.1 Flash** at Pure Love AI.
+
+Pure Love Seed is a local seed for a coding-focused small-mind assistant on a single **RTX 3060 12 GB**.
+Not another chemistry project — ChemLean stays the chemistry verifier; Seed is the speaker + workshop architecture:
+
+- a **small local LLM** as the speaker/router (cached `Qwen2.5-1.5B-Instruct` for smoke; `Qwen2.5-Coder-3B-Instruct` recommended),
+- a strict **one-JSON-object-per-turn** tool protocol,
+- a **Code Workshop** (sandboxed list/read/write/search/run_python/run_tests),
+- **pytest as the gate**: a final answer is marked `verified: true` only when a passing `run_tests` receipt exists,
+- a JSONL **ledger** of every thought, tool call, result, and verdict.
+
+Full design + hardware budget + roadmap: [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md). Agent quickstart: [`llms.txt`](llms.txt).
+
+## Quickstart
+
+```powershell
+python -m pytest -q tests/                                  # 10+ fast tests (no GPU needed)
+Copy-Item -Recurse sandbox runs\demo_new                    # fresh demo sandbox copy
+python -m workshop run --task "Make the tests in bugfix pass. Do not edit the tests; fix the code and run the tests before your final answer." --workspace runs\demo_new --model Qwen/Qwen2.5-1.5B-Instruct --max-steps 10 --max-new-tokens 384 --ledger runs\demo_new_ledger.jsonl
+```
+
+Model default: `Qwen/Qwen2.5-Coder-1.5B-Instruct`. On this machine `Qwen/Qwen2.5-1.5B-Instruct` and
+`Qwen/Qwen2.5-Coder-3B-Instruct` are the local picks (see blueprint §3).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `workshop/protocol.py` | Tolerant one-JSON-object action parser (`tool` / `final` / `invalid`) |
+| `workshop/tools.py` | Sandboxed Code Workshop tools; `run_tests` is the gate (exit 5 hint included) |
+| `workshop/model.py` | `TransformersChatModel` (CUDA speaker) + `FakeModel` (scripted tests) |
+| `workshop/loop.py` | Propose → act → observe → verify loop; receipts ledger; `verified` requires a passing test run |
+| `workshop/__main__.py` | `python -m workshop run ...` CLI |
+| `sandbox/bugfix/` | Demo bug-fix task (buggy `calculator.py` + `test_calculator.py`) |
+| `tests/test_seed.py` | Protocol, tools, sandbox confinement, scripted end-to-end loop, gate honesty tests |
+| `docs/BLUEPRINT.md` | Architecture, RTX 3060 budget, model table, phases P0–P4 |
+
+## Status (honest)
+
+- **P0 harness:** done — 10 unit tests pass; scripted FakeModel solves the demo bug-fix end-to-end, `verified: true`, receipts recorded.
+- **Real local model smoke:** `Qwen2.5-1.5B-Instruct` on the RTX 3060 (2.95 GB allocated, 3.57 GB reserved of 12 GB).
+  - Run 1: **failed honestly** (`verified: false`, 8 steps, tests untouched) — passed a code file to `run_tests` (exit 5), then wandered.
+  - Fix: clearer "read the test file first / target is the test folder" prompt + exit-5/4 hints in `run_tests`.
+  - Run 2: **verified success** (`verified: true`, 9 steps) — wrote a correct `average`, `run_tests` → `3 passed`, test file hash unchanged.
+  - Full receipts: [`docs/RUNS.md`](docs/RUNS.md) + `docs/receipts/*.jsonl`.
+- Next: `Qwen2.5-Coder-3B-Instruct` (downloading) and a 5–10 task local suite.
+- No ASI claims. The benchmark and receipts are the story.
+
+## License
+
+MIT — see `LICENSE`. Cite: Pure Love AI (Suat, Murinchack, DeepSeek V4.1 Flash), 2026.
