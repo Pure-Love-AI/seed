@@ -7,6 +7,7 @@ small LLM speaker + JSON tool protocol + sandboxed Code Workshop + pytest gate +
 No ASI claims; receipts or it didn't happen.
 
 Repo: https://github.com/Pure-Love-AI/seed
+Suite v1 dataset (tasks + ledgers + traces): https://huggingface.co/datasets/suatb/pure-love-seed-suite
 Lab index: https://github.com/Pure-Love-AI/lab
 Blueprint: docs/BLUEPRINT.md
 License: MIT. Built by Suat (@Suat-B), Murinchack, DeepSeek V4.1 Flash at Pure Love AI.
