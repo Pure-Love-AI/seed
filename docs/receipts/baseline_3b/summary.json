@@ -1,0 +1,80 @@
+{
+  "baseline": "Qwen2.5-Coder-3B-Instruct bf16, one-shot, no tools, code+tests in prompt, extract ```python``` block",
+  "tasks": 8,
+  "passed": 7,
+  "pass_rate": 0.875,
+  "vram": {
+    "device": "NVIDIA GeForce RTX 3060",
+    "cuda": true,
+    "quantization": "bf16",
+    "vram_allocated_mb": 6002.6,
+    "vram_reserved_mb": 6198.0,
+    "vram_total_mb": 12287.4
+  },
+  "rows": [
+    {
+      "task": "t01_average",
+      "verified": true,
+      "wall_seconds": 8.5,
+      "returncode": 0,
+      "extracted_chars": 202,
+      "reply_preview": "```python\n\"\"\"Return the arithmetic mean of a list of numbers.\"\"\"\n\n\ndef average(numbers):\n    if not numbers:\n        raise ValueError(\"average() needs at least "
+    },
+    {
+      "task": "t02_grade",
+      "verified": true,
+      "wall_seconds": 4.4,
+      "returncode": 0,
+      "extracted_chars": 267,
+      "reply_preview": "```python\n\"\"\"Convert a numeric score to a letter grade.\"\"\"\n\n\ndef letter_grade(score):\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        retur"
+    },
+    {
+      "task": "t03_fib",
+      "verified": true,
+      "wall_seconds": 3.1,
+      "returncode": 0,
+      "extracted_chars": 132,
+      "reply_preview": "```python\n\"\"\"Fibonacci numbers: fib(0) == 0, fib(1) == 1.\"\"\"\n\n\ndef fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\n```"
+    },
+    {
+      "task": "t04_clamp",
+      "verified": true,
+      "wall_seconds": 2.0,
+      "returncode": 0,
+      "extracted_chars": 127,
+      "reply_preview": "```python\n\"\"\"Clamp a value into the inclusive range [low, high].\"\"\"\n\n\ndef clamp(value, low, high):\n    return max(min(value, high), low)\n```"
+    },
+    {
+      "task": "t05_word_count",
+      "verified": false,
+      "wall_seconds": 1.2,
+      "returncode": 1,
+      "extracted_chars": 98,
+      "reply_preview": "```python\n\"\"\"Count whitespace-separated words.\"\"\"\n\n\ndef word_count(text):\n    return len(set(text.split()))\n```"
+    },
+    {
+      "task": "t06_palindrome",
+      "verified": true,
+      "wall_seconds": 3.4,
+      "returncode": 0,
+      "extracted_chars": 281,
+      "reply_preview": "```python\n\"\"\"Palindrome check ignoring case and non-alphanumeric characters.\"\"\"\n\n\nimport re\n\ndef is_palindrome(text):\n    # Remove non-alphanumeric characters a"
+    },
+    {
+      "task": "t07_unique",
+      "verified": true,
+      "wall_seconds": 2.8,
+      "returncode": 0,
+      "extracted_chars": 230,
+      "reply_preview": "```python\n\"\"\"Return unique items in first-seen order.\"\"\"\n\n\ndef unique(items):\n    seen = set()\n    result = []\n    for item in items:\n        if item not in see"
+    },
+    {
+      "task": "t08_vowels",
+      "verified": true,
+      "wall_seconds": 2.5,
+      "returncode": 0,
+      "extracted_chars": 139,
+      "reply_preview": "```python\n\"\"\"Count vowels (a, e, i, o, u) case-insensitively.\"\"\"\n\n\ndef count_vowels(text):\n    return sum(1 for ch in text.lower() if ch in \"aeiou\")\n```"
+    }
+  ]
+}

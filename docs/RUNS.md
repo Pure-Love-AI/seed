@@ -153,8 +153,27 @@ and both 3B and 7B read it as "count unique words", even though the asserts requ
 Suite v1 stays untouched (receipts must keep matching); suite v2 will rename the test clearly
 (e.g. `test_counts_every_word_including_repeats`) and add harder/multi-file tasks.
 
+## Baseline — bare 3B speaker, one-shot, no tools (uplift check)
+
+To answer "is the Seed system stronger than the base model?": same model
+(`Qwen2.5-Coder-3B-Instruct` bf16), same 8 tasks, but **no workshop tools** — the prompt contains
+the full buggy `solution.py` + `test_solution.py` and asks for the corrected code in one
+` ```python ` block. Extracted code was written to a fresh task copy and graded with pytest.
+Summary + raw replies: `docs/receipts/baseline_3b/`.
+
+- **Bare 3B one-shot: 7 / 8 passed (87.5%)** — identical score to the Workshop run, 7/8.
+- Per-task generation wall 1.2–8.5 s; VRAM 6002.6 MB allocated / 6198.0 MB reserved.
+- Failure identical: `t05_word_count`; the raw reply is literally
+  `return len(set(text.split()))` — same ambiguous-test-name misread.
+- Honest conclusion: **on this easy 8-task suite the workshop does not make the model smarter.**
+  It matched the base speaker on pass rate (and took more steps/tool calls) while adding:
+  autonomy (she finds files, reads, edits, runs tests herself), a sandbox, automated
+  verification receipts, and the sha256 tamper guard. A capability uplift, if any, must be shown
+  on harder/multi-file tasks (suite v2) where raw one-shot cannot fit or self-correct.
+
 ## Next
 
 - Suite v2: fix the ambiguous t05 test name, add harder + multi-file tasks, leave v1 untouched.
+  Measure bare one-shot vs Workshop on v2 to see if the loop earns its keep.
 - Try one larger 4-bit speaker (14B-class) against suite v2 only if it adds signal beyond 3B.
 - Memory/retrieval over prior receipts; publish suite v2 traces when it exists.

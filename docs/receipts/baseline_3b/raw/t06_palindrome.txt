@@ -1,0 +1,11 @@
+```python
+"""Palindrome check ignoring case and non-alphanumeric characters."""
+
+
+import re
+
+def is_palindrome(text):
+    # Remove non-alphanumeric characters and convert to lowercase
+    cleaned_text = re.sub(r'[^a-zA-Z0-9]', '', text).lower()
+    return cleaned_text == cleaned_text[::-1]
+```

@@ -109,8 +109,11 @@ Implemented in `workshop/`:
   **7/8 too, but slower** (6–7 steps; 19.8–27.2 s; 5.31 GB allocated / 8.9 GB peak
   reserved) → 3B bf16 stays the default. t05's ambiguous test name is a known
   benchmark flaw (both models misread unique-vs-total) — fix in suite v2, leave v1
-  untouched. Next: suite v2 (clearer name + harder/multi-file tasks); per-task
-  pass-rate receipts stay the measure.
+  untouched. **Bare-speaker baseline** (same 3B, one-shot, code+tests in prompt, no
+  tools) also scored **7/8** with the same t05 failure → on suite v1 the workshop adds
+  autonomy, sandboxing, receipts and the tamper guard, not pass-rate; capability uplift
+  must be measured on suite v2 (harder/multi-file). Next: suite v2; per-task receipts
+  stay the measure.
 - **P2 — memory + receipts:** persistent ledger & notes; retrieval of prior tasks;
   every final claim cites a `run_tests` receipt (like ChemLean's premise ledger).
 - **P3 — bigger code workshop:** git worktrees, multi-file patches, `py_compile`
