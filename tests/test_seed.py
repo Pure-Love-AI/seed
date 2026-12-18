@@ -49,10 +49,11 @@ def test_tools_file_ops_and_search(tmp_path):
 
 def test_tools_escape_blocked(tmp_path):
     t = Tools(tmp_path)
+    outside = tmp_path.parent / "evil_outside.txt"
     with pytest.raises(ToolError):
         t.read_file("../outside.txt")
     with pytest.raises(ToolError):
-        t.write_file("C:/Windows/evil.txt", "nope")
+        t.write_file(str(outside), "nope")
     with pytest.raises(ToolError):
         t.run_tests("../../")
 
