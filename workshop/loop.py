@@ -6,6 +6,7 @@ records every event to a ledger. A final answer is marked `verified: true` only
 if a passing `run_tests` receipt exists in this run.
 """
 
+import hashlib
 import json
 import time
 from datetime import datetime, timezone
@@ -13,6 +14,25 @@ from pathlib import Path
 
 from .protocol import parse_action
 from .tools import TOOL_DOCS, Tools, ToolError, result_json
+
+
+def _test_hashes(workspace):
+    """sha256 of every test file under the workspace (for tamper guard)."""
+    ws = Path(workspace)
+    out = {}
+    for p in sorted(ws.rglob("*.py")):
+        name = p.name
+        if name.startswith("test_") or name.endswith("_test.py"):
+            rel = str(p.relative_to(ws)).replace("\\", "/")
+            out[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
+
+
+def _tampered_tests(workspace, before):
+    now = _test_hashes(workspace)
+    changed = [k for k, v in before.items() if now.get(k) != v]
+    changed += [k for k in now if k not in before]
+    return sorted(set(changed))
 
 SYSTEM_PROMPT = """You are the speaker of Pure Love Seed, a small local coding mind with a big workshop.
 You can only act through the workshop tools. Claim nothing you have not checked.
@@ -40,9 +60,11 @@ When the task is done and verified:
 {"thought": "short reason", "final": "what changed and which check passed"}
 
 Rules:
+- NEVER reply with a "thought" alone. Every reply MUST contain either a "tool" key or a "final" key.
+- A first reply example: {"thought": "look at the files", "tool": "list_files", "args": {}}
 - Never edit or delete tests to make them pass; fix the code instead.
 - You must get passed=true from run_tests before giving a final answer.
-- Keep thoughts short. One JSON object only.
+- Keep thoughts short. One JSON object only, no markdown fences.
 """
 
 
@@ -79,10 +101,12 @@ class Workshop:
         ]
         events = []
         passed_once = False
+        tests_before = _test_hashes(self.tools.workspace)
         self._log({"type": "run_start", "task": task,
                    "model": type(self.model).__name__,
                    "workspace": str(self.tools.workspace),
-                   "max_steps": steps_allowed})
+                   "max_steps": steps_allowed,
+                   "test_files": sorted(tests_before)})
 
         for step in range(1, steps_allowed + 1):
             t0 = time.time()
@@ -91,19 +115,31 @@ class Workshop:
             dt = round(time.time() - t0, 2)
 
             if action["kind"] == "final":
+                tampered = _tampered_tests(self.tools.workspace, tests_before)
+                verified = bool(passed_once and not tampered)
+                if tampered:
+                    tev = {"type": "tests_modified", "step": step,
+                           "files": tampered}
+                    events.append(tev)
+                    self._log(tev)
                 ev = {"type": "final", "step": step, "thought": action["thought"],
-                      "final": action["final"], "verified": passed_once}
+                      "final": action["final"], "verified": verified,
+                      "tests_unchanged": not tampered}
                 events.append(ev)
                 self._log(ev)
                 return {"status": "final", "final": action["final"],
-                        "verified": passed_once, "steps": step,
-                        "events": events}
+                        "verified": verified, "steps": step,
+                        "tests_unchanged": not tampered, "events": events}
 
             if action["kind"] == "invalid":
                 err = {"error": action["error"], "raw": action["raw"]}
-                feedback = ("Your reply was not a valid action. Reply with ONE JSON object: "
-                            '{"thought":"...","tool":"read_file","args":{"path":"..."}} '
-                            'or {"thought":"...","final":"..."}. Error: ' + action["error"])
+                feedback = (
+                    "Your reply was not a valid action (" + action["error"] + "). "
+                    "A message with only a \"thought\" is NOT an action. "
+                    "Reply with exactly ONE JSON object that has a \"tool\" key or a \"final\" key, e.g. "
+                    '{"thought":"look at the files","tool":"list_files","args":{}} '
+                    'or {"thought":"done","final":"what changed"}.'
+                )
                 messages.append({"role": "assistant", "content": raw[:2000]})
                 messages.append({"role": "user", "content": feedback})
                 ev = {"type": "invalid", "step": step, "error": action["error"],
@@ -132,11 +168,20 @@ class Workshop:
             messages.append({"role": "user", "content":
                              "TOOL RESULT (" + name + "): " + result_json(result)})
 
-        ev = {"type": "max_steps", "steps": steps_allowed, "verified": passed_once}
+        tampered = _tampered_tests(self.tools.workspace, tests_before)
+        verified = bool(passed_once and not tampered)
+        if tampered:
+            tev = {"type": "tests_modified", "steps": steps_allowed,
+                   "files": tampered}
+            events.append(tev)
+            self._log(tev)
+        ev = {"type": "max_steps", "steps": steps_allowed, "verified": verified,
+              "tests_unchanged": not tampered}
         events.append(ev)
         self._log(ev)
-        return {"status": "max_steps", "final": None, "verified": passed_once,
-                "steps": steps_allowed, "events": events}
+        return {"status": "max_steps", "final": None, "verified": verified,
+                "steps": steps_allowed, "tests_unchanged": not tampered,
+                "events": events}
 
 
 def _brief(args):

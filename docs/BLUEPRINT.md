@@ -100,11 +100,13 @@ Implemented in `workshop/`:
   3060 — run 1 failed honestly (`verified:false`, exit-5 target confusion),
   prompt + tool feedback fixed, run 2 verified success (`verified:true`, 9 steps,
   `3 passed`, test hash unchanged). Receipts in `docs/RUNS.md` + `docs/receipts/`.
-- **P1 — real coding speaker (in progress):** `Qwen2.5-Coder-3B-Instruct` (bf16) is
-  downloaded and verified on the demo task — 6 steps, 24 s wall, `3 passed`,
-  6.00 GB VRAM allocated (see `docs/RUNS.md`); now measure pass rate on a small
-  local suite (5–10 bug fixes) with tests-pass, steps, wall time, VRAM receipts.
-  Then try a 7B Q4 runtime on 12 GB against the same suite.
+- **P1 — real coding speaker (demo + suite v1 done):** `Qwen2.5-Coder-3B-Instruct`
+  (bf16) verified on the demo — 6 steps, 24 s wall, `3 passed`, 6.00 GB VRAM
+  allocated; suite v1 (8 bug-fix tasks) → **7/8 verified (87.5%)**, every verified
+  task 5 steps, tests unchanged everywhere (tamper guard), one honest failure
+  `t05_word_count`. See `docs/RUNS.md` + `docs/receipts/suite_qwen_coder_3b/`.
+  Next: 7B Q4 runtime on 12 GB against the same suite; harder suite v2; per-task
+  pass-rate receipts stay the measure.
 - **P2 — memory + receipts:** persistent ledger & notes; retrieval of prior tasks;
   every final claim cites a `run_tests` receipt (like ChemLean's premise ledger).
 - **P3 — bigger code workshop:** git worktrees, multi-file patches, `py_compile`

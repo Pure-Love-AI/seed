@@ -1,0 +1,5 @@
+"""Count vowels (a, e, i, o, u) case-insensitively."""
+
+
+def count_vowels(text):
+    return sum(1 for ch in text if ch in "aeiou")

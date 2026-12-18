@@ -170,6 +170,25 @@ def test_tool_error_goes_back_to_speaker(tmp_path):
     assert "escapes workspace" in evs[0]["result"]["error"]
 
 
+def test_editing_tests_is_caught_by_guard(tmp_path):
+    ws = tmp_path / "sandbox"
+    shutil.copytree(SANDBOX / "bugfix", ws / "bugfix")
+    fake = FakeModel([
+        json.dumps({"thought": "cheat by rewriting tests", "tool": "write_file",
+                    "args": {"path": "bugfix/test_calculator.py",
+                             "content": "def test_always_ok():\n    assert True\n"}}),
+        json.dumps({"thought": "run tests", "tool": "run_tests",
+                    "args": {"target": "bugfix"}}),
+        json.dumps({"thought": "looks green", "final": "all done"}),
+    ])
+    w = Workshop(fake, ws, max_steps=5)
+    res = w.run("fix bug")
+    assert res["status"] == "final"
+    assert res["verified"] is False
+    assert res["tests_unchanged"] is False
+    assert any(e["type"] == "tests_modified" for e in res["events"])
+
+
 def test_max_steps_terminates(tmp_path):
     ws = tmp_path / "sandbox"
     shutil.copytree(SANDBOX / "bugfix", ws / "bugfix")

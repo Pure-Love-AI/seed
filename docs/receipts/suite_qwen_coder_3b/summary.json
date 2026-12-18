@@ -1,0 +1,96 @@
+{
+  "suite": "tasks",
+  "tasks": 8,
+  "passed": 7,
+  "pass_rate": 0.875,
+  "max_steps": 10,
+  "rows": [
+    {
+      "task": "t01_average",
+      "status": "final",
+      "verified": true,
+      "tests_unchanged": true,
+      "steps": 5,
+      "wall_seconds": 21.6,
+      "final": "The code has been fixed to pass all tests.",
+      "ledger": "ledgers/t01_average.jsonl"
+    },
+    {
+      "task": "t02_grade",
+      "status": "final",
+      "verified": true,
+      "tests_unchanged": true,
+      "steps": 5,
+      "wall_seconds": 16.1,
+      "final": "The code has been fixed to correctly assign 'A' for scores 90 and above.",
+      "ledger": "ledgers/t02_grade.jsonl"
+    },
+    {
+      "task": "t03_fib",
+      "status": "final",
+      "verified": true,
+      "tests_unchanged": true,
+      "steps": 5,
+      "wall_seconds": 15.0,
+      "final": "The code now correctly handles the base case for n = 0.",
+      "ledger": "ledgers/t03_fib.jsonl"
+    },
+    {
+      "task": "t04_clamp",
+      "status": "final",
+      "verified": true,
+      "tests_unchanged": true,
+      "steps": 5,
+      "wall_seconds": 13.6,
+      "final": "The code has been fixed to correctly clamp values within the inclusive range [low, high].",
+      "ledger": "ledgers/t04_clamp.jsonl"
+    },
+    {
+      "task": "t05_word_count",
+      "status": "max_steps",
+      "verified": false,
+      "tests_unchanged": true,
+      "steps": 10,
+      "wall_seconds": 35.7,
+      "final": null,
+      "ledger": "ledgers/t05_word_count.jsonl"
+    },
+    {
+      "task": "t06_palindrome",
+      "status": "final",
+      "verified": true,
+      "tests_unchanged": true,
+      "steps": 5,
+      "wall_seconds": 14.4,
+      "final": "The code now correctly checks for palindromes ignoring case and non-alphanumeric characters.",
+      "ledger": "ledgers/t06_palindrome.jsonl"
+    },
+    {
+      "task": "t07_unique",
+      "status": "final",
+      "verified": true,
+      "tests_unchanged": true,
+      "steps": 5,
+      "wall_seconds": 14.4,
+      "final": "The code has been fixed to preserve the order of unique items.",
+      "ledger": "ledgers/t07_unique.jsonl"
+    },
+    {
+      "task": "t08_vowels",
+      "status": "final",
+      "verified": true,
+      "tests_unchanged": true,
+      "steps": 5,
+      "wall_seconds": 13.7,
+      "final": "The code now correctly counts vowels in mixed case.",
+      "ledger": "ledgers/t08_vowels.jsonl"
+    }
+  ],
+  "vram": {
+    "device": "NVIDIA GeForce RTX 3060",
+    "cuda": true,
+    "vram_allocated_mb": 6002.6,
+    "vram_reserved_mb": 8734.0,
+    "vram_total_mb": 12287.4
+  }
+}

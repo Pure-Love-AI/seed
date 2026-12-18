@@ -41,14 +41,15 @@ Local picks: `Qwen/Qwen2.5-Coder-3B-Instruct` (best shown), `Qwen/Qwen2.5-1.5B-I
 
 ## Status (honest)
 
-- **P0 harness:** done — 10 unit tests pass; scripted FakeModel solves the demo bug-fix end-to-end, `verified: true`, receipts recorded.
+- **P0 harness:** done — 13 unit tests pass; scripted FakeModel solves the demo bug-fix end-to-end, `verified: true`, receipts recorded; sha256 tamper guard over test files (editing tests can never verify).
 - **Real local model smoke:** `Qwen2.5-1.5B-Instruct` on the RTX 3060 (2.95 GB allocated, 3.57 GB reserved of 12 GB).
   - Run 1: **failed honestly** (`verified: false`, 8 steps, tests untouched) — passed a code file to `run_tests` (exit 5), then wandered.
   - Fix: clearer "read the test file first / target is the test folder" prompt + exit-5/4 hints in `run_tests`.
   - Run 2: **verified success** (`verified: true`, 9 steps) — wrote a correct `average`, `run_tests` → `3 passed`, test file hash unchanged.
   - Full receipts: [`docs/RUNS.md`](docs/RUNS.md) + `docs/receipts/*.jsonl`.
 - **Coding speaker (now default):** `Qwen2.5-Coder-3B-Instruct` — **verified success in 6 steps, 24 s wall**, 6.00 GB VRAM allocated / 6.68 GB reserved; read tests → read code → fix → `3 passed` → final; recovered from one fenced-only reply; test hash unchanged. Ledger: `docs/receipts/coder3b_demo_ledger.jsonl`.
-- Next: a 5–10 task local suite and pass-rate receipts; then 7B Q4 on 12 GB.
+- **Suite benchmark (8 tasks):** `Qwen2.5-Coder-3B-Instruct` → **7 / 8 verified (87.5%)**; all verified tasks took 5 steps; all 8 tests unchanged; honest failure on `t05_word_count` (model misread `"a a a"` expected count 3, looped to max steps). Summary + ledgers: `docs/receipts/suite_qwen_coder_3b/`, narrative in `docs/RUNS.md`.
+- Next: 7B Q4 on 12 GB against the same suite; a harder suite v2; publish suite v1 + traces to HF (done in companion dataset).
 - No ASI claims. The benchmark and receipts are the story.
 
 ## License

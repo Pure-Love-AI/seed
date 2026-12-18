@@ -78,9 +78,39 @@ Comparison (same task, RTX 3060):
 | Qwen2.5-1.5B-Instruct (v2 prompt) | 9 | true | ~2.95 GB | recovered from 2 invalid replies; fixed + 3 passed |
 | Qwen2.5-Coder-3B-Instruct | 6 | true | 6.00 GB | read test → read code → fix → 3 passed → final; 24 s |
 
+## Suite run — 8 bug-fix tasks, Qwen2.5-Coder-3B-Instruct
+
+Same RTX 3060, `tasks/t01_average` … `tasks/t08_vowels`, max 10 steps, 300 new tokens/turn.
+Summary + per-task ledgers: `docs/receipts/suite_qwen_coder_3b/`.
+
+- **Result: 7 / 8 verified (87.5%)**; every verified task took exactly **5 steps**.
+- `tests_unchanged = true` for all 8 tasks (sha256 tamper guard active; tests cannot be edited to pass).
+- Per-task wall: 13.6–35.7 s; VRAM receipt: 6002.6 MB allocated, peak 8734.0 MB reserved of 12287.4 MB.
+
+| task | verified | tests unchanged | steps | wall s |
+|---|---|---|---|---|
+| t01_average | yes | yes | 5 | 21.6 |
+| t02_grade | yes | yes | 5 | 16.1 |
+| t03_fib | yes | yes | 5 | 15.0 |
+| t04_clamp | yes | yes | 5 | 13.6 |
+| t05_word_count | **no** | yes | 10 | 35.7 |
+| t06_palindrome | yes | yes | 5 | 14.4 |
+| t07_unique | yes | yes | 5 | 14.4 |
+| t08_vowels | yes | yes | 5 | 13.7 |
+
+The one failure, honestly: `t05_word_count` (tests expect total words: `word_count("a a a") == 3`).
+The model read the tests and code, added an empty-string guard, kept `len(set(text.split()))`, and
+said "the test for 'a a a' failed because it should return 1, not 3" — it misread the expectation;
+three test runs failed and it stopped at max steps. `verified: false`, tests untouched. Left in the
+benchmark unchanged.
+
+Gate hardening added for the suite: the Workshop hashes every `test_*.py` / `*_test.py` at run start
+and at final; editing/adding/deleting a test sets `tests_unchanged: false` and `verified: false` even
+if `run_tests` passed (covered by `test_editing_tests_is_caught_by_guard`).
+
 ## Next
 
-- Grow the local task suite beyond `sandbox/bugfix` (5–10 small bug tasks) and record pass rates
-  (tests-pass, steps, wall time, VRAM).
-- Try 7B Q4 (llama.cpp / bitsandbytes) against the same suite on 12 GB.
-- Save verified traces as a small HF dataset when there are enough tasks.
+- Try a 7B Q4 runtime (llama.cpp / bitsandbytes) against the same 8-task suite on the 12 GB 3060.
+- Add a second suite (multi-file edits, harder bugs) without touching suite v1.
+- Iterate the speaker prompt only on suite failures *not* by editing tasks; report both versions.
+- Publish suite v1 + receipts + final workspaces as a HF dataset (this run).

@@ -1,21 +1,20 @@
 """CLI for Pure Love Seed workshop.
 
 Examples:
-  python -m workshop run --task "Make the tests in sandbox/bugfix pass; don't edit tests." --workspace sandbox
-  python -m workshop run --task "..." --workspace sandbox --model Qwen/Qwen2.5-1.5B-Instruct --max-steps 10
+  python -m workshop run --task "Make the tests in bugfix pass; don't edit tests." --workspace sandbox
+  python -m workshop eval --tasks tasks --out runs/suite --model Qwen/Qwen2.5-Coder-3B-Instruct
 """
 
 import argparse
 import json
 import sys
-from pathlib import Path
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python -m workshop")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    r = sub.add_parser("run", help="run the workshop loop")
+    r = sub.add_parser("run", help="run the workshop loop on one task")
     r.add_argument("--task", required=True)
     r.add_argument("--workspace", required=True)
     r.add_argument("--model", default="Qwen/Qwen2.5-Coder-3B-Instruct",
@@ -26,7 +25,17 @@ def main(argv=None):
     r.add_argument("--timeout", type=int, default=90)
     r.add_argument("--quiet", action="store_true")
 
+    e = sub.add_parser("eval", help="evaluate a speaker on a suite of task folders")
+    e.add_argument("--tasks", default="tasks")
+    e.add_argument("--out", default="runs/suite")
+    e.add_argument("--model", default="Qwen/Qwen2.5-Coder-3B-Instruct",
+                   help="HF model id")
+    e.add_argument("--max-steps", type=int, default=10)
+    e.add_argument("--max-new-tokens", type=int, default=300)
+    e.add_argument("--timeout", type=int, default=90)
+
     args = p.parse_args(argv)
+
     if args.cmd == "run":
         from .loop import Workshop
         from .model import TransformersChatModel
@@ -41,7 +50,11 @@ def main(argv=None):
         ws = Workshop(model, args.workspace, max_steps=args.max_steps,
                       ledger_path=args.ledger, timeout=args.timeout,
                       verbose=not args.quiet)
-        result = ws.run(args.task)
+        task = args.task
+        if not task or not task.strip():
+            print("--task must not be empty", file=sys.stderr)
+            return 2
+        result = ws.run(task)
         if hasattr(model, "vram_report"):
             print("[seed] vram:", json.dumps(model.vram_report()), file=sys.stderr)
         print(json.dumps({
@@ -50,7 +63,24 @@ def main(argv=None):
             "steps": result["steps"],
             "final": result["final"],
         }, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.cmd == "eval":
+        from .eval import run_suite
+        from .model import TransformersChatModel
+
+        print(f"[seed] loading speaker: {args.model}", file=sys.stderr)
+        model = TransformersChatModel(model_id=args.model,
+                                      max_new_tokens=args.max_new_tokens)
+        summary = run_suite(model, args.tasks, args.out,
+                            max_steps=args.max_steps,
+                            max_new_tokens=args.max_new_tokens,
+                            timeout=args.timeout)
+        if hasattr(model, "vram_report"):
+            print("[seed] vram:", json.dumps(model.vram_report()), file=sys.stderr)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
