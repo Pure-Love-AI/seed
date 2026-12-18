@@ -57,9 +57,9 @@ python -m workshop eval --tasks tasks --out runs\suite_7b_q4 --model Qwen/Qwen2.
   - Run 2: **verified success** (`verified: true`, 9 steps) — wrote a correct `average`, `run_tests` → `3 passed`, test file hash unchanged.
   - Full receipts: [`docs/RUNS.md`](docs/RUNS.md) + `docs/receipts/*.jsonl`.
 - **Coding speaker (now default):** `Qwen2.5-Coder-3B-Instruct` — **verified success in 6 steps, 24 s wall**, 6.00 GB VRAM allocated / 6.68 GB reserved; read tests → read code → fix → `3 passed` → final; recovered from one fenced-only reply; test hash unchanged. Ledger: `docs/receipts/coder3b_demo_ledger.jsonl`.
-- **Suite benchmark (8 tasks):** `Qwen2.5-Coder-3B-Instruct` → **7 / 8 verified (87.5%)**; all verified tasks took 5 steps; all 8 tests unchanged; honest failure on `t05_word_count` (model misread `"a a a"` expected count 3, looped to max steps). Summary + ledgers: `docs/receipts/suite_qwen_coder_3b/`, narrative in `docs/RUNS.md`.
-- **Published suite v1 + traces:** https://huggingface.co/datasets/suatb/pure-love-seed-suite — tasks, per-task ledgers, final traces, `summary.json`, `suite.jsonl`.
-- Next: 7B Q4 on 12 GB against the same suite; a harder suite v2.
+- **Suite benchmark v1 (8 tasks):** `Qwen2.5-Coder-3B-Instruct` (bf16) → **7 / 8 verified (87.5%)**, verified tasks 5 steps each, 13.6–21.6 s wall, 6.00 GB VRAM allocated. `Qwen2.5-Coder-7B-Instruct` (4-bit NF4, bitsandbytes) → **7 / 8 verified** too, but 6–7 steps, 19.8–27.2 s, 5.31 GB allocated — same score, slower, so **3B stays the default**. All 8 tests unchanged in both runs. `t05_word_count` failed in both: its test method name was ambiguous (both models read it as "count unique words"), a benchmark flaw flagged for suite v2 — suite v1 receipts untouched. Summaries + ledgers: `docs/receipts/suite_qwen_coder_3b/` and `docs/receipts/suite_qwen_coder_7b_4bit/`, narrative in `docs/RUNS.md`.
+- **Published suite v1 + traces:** https://huggingface.co/datasets/suatb/pure-love-seed-suite — tasks, per-task ledgers, final traces, `summary.json`, `suite.jsonl`, both 3B and 7B-4bit runs.
+- Next: suite v2 (clear t05 test name + harder/multi-file tasks); memory over receipts.
 - No ASI claims. The benchmark and receipts are the story.
 
 ## License

@@ -105,7 +105,11 @@ Implemented in `workshop/`:
   allocated; suite v1 (8 bug-fix tasks) → **7/8 verified (87.5%)**, every verified
   task 5 steps, tests unchanged everywhere (tamper guard), one honest failure
   `t05_word_count`. See `docs/RUNS.md` + `docs/receipts/suite_qwen_coder_3b/`.
-  Next: 7B Q4 runtime on 12 GB against the same suite; harder suite v2; per-task
+  7B-Q4 (`Qwen2.5-Coder-7B-Instruct` 4-bit NF4, bitsandbytes) ran on the same suite:
+  **7/8 too, but slower** (6–7 steps; 19.8–27.2 s; 5.31 GB allocated / 8.9 GB peak
+  reserved) → 3B bf16 stays the default. t05's ambiguous test name is a known
+  benchmark flaw (both models misread unique-vs-total) — fix in suite v2, leave v1
+  untouched. Next: suite v2 (clearer name + harder/multi-file tasks); per-task
   pass-rate receipts stay the measure.
 - **P2 — memory + receipts:** persistent ledger & notes; retrieval of prior tasks;
   every final claim cites a `run_tests` receipt (like ChemLean's premise ledger).

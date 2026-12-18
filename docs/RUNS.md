@@ -108,9 +108,53 @@ Gate hardening added for the suite: the Workshop hashes every `test_*.py` / `*_t
 and at final; editing/adding/deleting a test sets `tests_unchanged: false` and `verified: false` even
 if `run_tests` passed (covered by `test_editing_tests_is_caught_by_guard`).
 
+## Suite run 2 — Qwen2.5-Coder-7B-Instruct in 4-bit NF4 (bitsandbytes)
+
+Same 8 tasks, same RTX 3060, `--load-in-4bit`: `bitsandbytes 0.51.0` (installed),
+`BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=bfloat16)`, `device_map="auto"`.
+Summary + ledgers: `docs/receipts/suite_qwen_coder_7b_4bit/`.
+
+- **Result: 7 / 8 verified (87.5%)** — same score as 3B bf16.
+- Verified tasks took **6–7 steps** (mostly 6) vs **5** for 3B; verified-task wall **19.8–27.2 s** vs 13.6–21.6 s.
+- `tests_unchanged = true` for all 8; VRAM receipt: `quantization: 4bit-nf4`,
+  **5310.4 MB allocated / 8900.0 MB peak reserved** of 12287.4 MB.
+- Only failure: `t05_word_count` again (10 steps, 41.1 s). The 7B read tests + code, first tried
+  `run_tests target="bugfix"` (exit 4; nonexistent path), then rewrote `word_count` with
+  `unique_words = set(words); return len(unique_words)` — same unique-vs-total misread as 3B.
+
+| task | verified | tests unchanged | 3B steps/wall | 7B-Q4 steps/wall |
+|---|---|---|---|---|
+| t01_average | yes | yes | 5 / 21.6 | 6 / 26.9 |
+| t02_grade | yes | yes | 5 / 16.1 | 7 / 27.2 |
+| t03_fib | yes | yes | 5 / 15.0 | 6 / 21.3 |
+| t04_clamp | yes | yes | 5 / 13.6 | 7 / 26.6 |
+| t05_word_count | **no** | yes | 10 / 35.7 | 10 / 41.1 |
+| t06_palindrome | yes | yes | 5 / 14.4 | 6 / 22.2 |
+| t07_unique | yes | yes | 5 / 14.4 | 7 / 24.8 |
+| t08_vowels | yes | yes | 5 / 13.7 | 6 / 19.8 |
+
+| summary | 3B bf16 | 7B 4-bit NF4 |
+|---|---|---|
+| verified | 7/8 (87.5%) | 7/8 (87.5%) |
+| steps (verified) | 5 each | 6–7 |
+| wall s (verified) | 13.6–21.6 | 19.8–27.2 |
+| VRAM allocated / peak reserved | 6002.6 / 8734.0 MB | 5310.4 / 8900.0 MB |
+
+Verdict for this machine: **the 3B bf16 speaker is the better default** — same pass rate, fewer steps,
+faster, less peak reserved; 7B-Q4 fits comfortably (5.3 GB allocated) but is not more capable on suite v1.
+(A 7B Q4 download is ~15 GB; the 3B bf16 is ~6 GB.)
+
+### Known benchmark flaw exposed by t05 (kept honest, not hidden)
+
+The `t05` test method is named `test_distinct_words_are_counted_once_each_occurrence` — ambiguous,
+and both 3B and 7B read it as "count unique words", even though the asserts require total words
+(`word_count("a a a") == 3`). That is a benchmark-design flaw on our side, not only a model error.
+Suite v1 stays untouched (receipts must keep matching); suite v2 will rename the test clearly
+(e.g. `test_counts_every_word_including_repeats`) and add harder/multi-file tasks.
+
 ## Next
 
-- Try a 7B Q4 runtime (llama.cpp / bitsandbytes) against the same 8-task suite on the 12 GB 3060.
-- Add a second suite (multi-file edits, harder bugs) without touching suite v1.
-- Iterate the speaker prompt only on suite failures *not* by editing tasks; report both versions.
-- Publish suite v1 + receipts + final workspaces as a HF dataset (this run).
+- Suite v2: fix the ambiguous t05 test name, add harder + multi-file tasks, leave v1 untouched.
+- Try one larger 4-bit speaker (14B-class) against suite v2 only if it adds signal beyond 3B.
+- Memory/retrieval over prior receipts; publish suite v2 traces when it exists.
