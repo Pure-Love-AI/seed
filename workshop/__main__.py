@@ -18,7 +18,7 @@ def main(argv=None):
     r = sub.add_parser("run", help="run the workshop loop")
     r.add_argument("--task", required=True)
     r.add_argument("--workspace", required=True)
-    r.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct",
+    r.add_argument("--model", default="Qwen/Qwen2.5-Coder-3B-Instruct",
                    help="HF model id (or 'fake' only for plumbing tests)")
     r.add_argument("--max-steps", type=int, default=12)
     r.add_argument("--max-new-tokens", type=int, default=384)

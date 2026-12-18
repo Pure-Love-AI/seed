@@ -29,7 +29,7 @@ class FakeModel:
 class TransformersChatModel:
     """Local Transformers speaker. Defaults to a small Qwen coder model."""
 
-    def __init__(self, model_id="Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    def __init__(self, model_id="Qwen/Qwen2.5-Coder-3B-Instruct",
                  max_new_tokens=384, device=None):
         import torch
         from transformers import AutoTokenizer, AutoModelForCausalLM

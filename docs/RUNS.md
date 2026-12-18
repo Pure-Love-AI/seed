@@ -50,8 +50,37 @@ Honest notes:
   and better path hints should do this cleanly.
 - `verified: true` is not a claim of elegance — only that a passing test receipt exists in the run.
 
+## Run 3 — Qwen2.5-Coder-3B-Instruct (verified success, 6 steps)
+
+- Ledger: `docs/receipts/coder3b_demo_ledger.jsonl`
+- Model: `Qwen/Qwen2.5-Coder-3B-Instruct` (downloaded from HF, bf16, CUDA).
+- VRAM receipt: `{"device": "NVIDIA GeForce RTX 3060", "cuda": true,
+  "vram_allocated_mb": 6002.6, "vram_reserved_mb": 6676.0, "vram_total_mb": 12287.4}`
+- Wall time: first event `00:11:12Z`, last `00:11:36Z` (**24 s** total; 19.4 s in model
+  generation; model load ~17 s before that).
+- Result: `status: final, verified: true, steps: 6`
+- Sequence:
+  1. invalid: fenced JSON containing only `{"thought": ...}` → loop fed back the format error.
+  2. `read_file bugfix/test_calculator.py` — ok (401 chars) — "Read the test file to understand
+     the expected behavior."
+  3. `read_file bugfix/calculator.py` — ok (294 chars)
+  4. `write_file bugfix/calculator.py` — fixed `average` (removed `+ 1`, kept ValueError for empty)
+  5. `run_tests {"target": "bugfix"}` — **exit 0, "3 passed in 0.05s"**
+  6. `final` — `verified: true`, "The code in bugfix/calculator.py has been fixed to correctly
+     calculate the average of a list of numbers."
+- Test file hash unchanged: `C2E29B7ED2BC163284C6FBE202B0663FCB8E803092231582D82D3CF910BF72FE`.
+
+Comparison (same task, RTX 3060):
+
+| Speaker | Steps | Verified | VRAM allocated | Notes |
+|---|---|---|---|---|
+| Qwen2.5-1.5B-Instruct (v1 prompt) | 8 | false | 2.95 GB | wrong run_tests target (exit 5), wandered |
+| Qwen2.5-1.5B-Instruct (v2 prompt) | 9 | true | ~2.95 GB | recovered from 2 invalid replies; fixed + 3 passed |
+| Qwen2.5-Coder-3B-Instruct | 6 | true | 6.00 GB | read test → read code → fix → 3 passed → final; 24 s |
+
 ## Next
 
-- Pull `Qwen/Qwen2.5-Coder-3B-Instruct` (bf16 ≈ 6.2 GB weights; RTX 3060 12 GB) and run the same
-  task; compare steps, pass, VRAM, speed.
-- Grow the local task suite beyond `sandbox/bugfix` (5–10 small bug tasks) and record pass rates.
+- Grow the local task suite beyond `sandbox/bugfix` (5–10 small bug tasks) and record pass rates
+  (tests-pass, steps, wall time, VRAM).
+- Try 7B Q4 (llama.cpp / bitsandbytes) against the same suite on 12 GB.
+- Save verified traces as a small HF dataset when there are enough tasks.

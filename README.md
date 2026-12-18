@@ -23,8 +23,8 @@ Copy-Item -Recurse sandbox runs\demo_new                    # fresh demo sandbox
 python -m workshop run --task "Make the tests in bugfix pass. Do not edit the tests; fix the code and run the tests before your final answer." --workspace runs\demo_new --model Qwen/Qwen2.5-1.5B-Instruct --max-steps 10 --max-new-tokens 384 --ledger runs\demo_new_ledger.jsonl
 ```
 
-Model default: `Qwen/Qwen2.5-Coder-1.5B-Instruct`. On this machine `Qwen/Qwen2.5-1.5B-Instruct` and
-`Qwen/Qwen2.5-Coder-3B-Instruct` are the local picks (see blueprint §3).
+Model default: `Qwen/Qwen2.5-Coder-3B-Instruct` (bf16, ~6 GB VRAM on the RTX 3060).
+Local picks: `Qwen/Qwen2.5-Coder-3B-Instruct` (best shown), `Qwen/Qwen2.5-1.5B-Instruct` (small/fast smoke) — see blueprint §3.
 
 ## Layout
 
@@ -47,7 +47,8 @@ Model default: `Qwen/Qwen2.5-Coder-1.5B-Instruct`. On this machine `Qwen/Qwen2.5
   - Fix: clearer "read the test file first / target is the test folder" prompt + exit-5/4 hints in `run_tests`.
   - Run 2: **verified success** (`verified: true`, 9 steps) — wrote a correct `average`, `run_tests` → `3 passed`, test file hash unchanged.
   - Full receipts: [`docs/RUNS.md`](docs/RUNS.md) + `docs/receipts/*.jsonl`.
-- Next: `Qwen2.5-Coder-3B-Instruct` (downloading) and a 5–10 task local suite.
+- **Coding speaker (now default):** `Qwen2.5-Coder-3B-Instruct` — **verified success in 6 steps, 24 s wall**, 6.00 GB VRAM allocated / 6.68 GB reserved; read tests → read code → fix → `3 passed` → final; recovered from one fenced-only reply; test hash unchanged. Ledger: `docs/receipts/coder3b_demo_ledger.jsonl`.
+- Next: a 5–10 task local suite and pass-rate receipts; then 7B Q4 on 12 GB.
 - No ASI claims. The benchmark and receipts are the story.
 
 ## License
