@@ -50,7 +50,7 @@ The "speaker" is deliberately small; capability comes from the workshop.
 |---|---|---|---|
 | **Qwen2.5-1.5B-Instruct** (cached) | ~3 GB weights + KV | yes, huge headroom | smoke tests **now** |
 | **Qwen2.5-Coder-1.5B/3B-Instruct** | ~3–6.5 GB bf16 | yes | first serious coding speaker |
-| **Qwen2.5-Coder-7B-Instruct** (4-bit GGUF / AWQ / GPTQ) | ~4.5–5.5 GB | yes, leaves room for context | once a quantized runtime / bnb is set up |
+| **Qwen2.5-Coder-7B-Instruct** in 4-bit NF4 (bitsandbytes) | ~4.5–5.5 GB | yes, leaves room for context | `pip install bitsandbytes` + `--load-in-4bit` |
 | 7B bf16 (14+ GB) | no | ✗ | not on 12 GB |
 | 0.5B / 360M | < 1.5 GB | yes | speed experiments only |
 

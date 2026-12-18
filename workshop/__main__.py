@@ -24,6 +24,8 @@ def main(argv=None):
     r.add_argument("--ledger", default="runs/ledger.jsonl")
     r.add_argument("--timeout", type=int, default=90)
     r.add_argument("--quiet", action="store_true")
+    r.add_argument("--load-in-4bit", action="store_true",
+                   help="load the speaker in 4-bit NF4 via bitsandbytes (CUDA; needed for 7B on 12 GB)")
 
     e = sub.add_parser("eval", help="evaluate a speaker on a suite of task folders")
     e.add_argument("--tasks", default="tasks")
@@ -33,6 +35,8 @@ def main(argv=None):
     e.add_argument("--max-steps", type=int, default=10)
     e.add_argument("--max-new-tokens", type=int, default=300)
     e.add_argument("--timeout", type=int, default=90)
+    e.add_argument("--load-in-4bit", action="store_true",
+                   help="load the speaker in 4-bit NF4 via bitsandbytes (CUDA; needed for 7B on 12 GB)")
 
     args = p.parse_args(argv)
 
@@ -46,7 +50,8 @@ def main(argv=None):
         else:
             print(f"[seed] loading speaker: {args.model}", file=sys.stderr)
             model = TransformersChatModel(model_id=args.model,
-                                          max_new_tokens=args.max_new_tokens)
+                                          max_new_tokens=args.max_new_tokens,
+                                          load_in_4bit=args.load_in_4bit)
         ws = Workshop(model, args.workspace, max_steps=args.max_steps,
                       ledger_path=args.ledger, timeout=args.timeout,
                       verbose=not args.quiet)
@@ -71,7 +76,8 @@ def main(argv=None):
 
         print(f"[seed] loading speaker: {args.model}", file=sys.stderr)
         model = TransformersChatModel(model_id=args.model,
-                                      max_new_tokens=args.max_new_tokens)
+                                      max_new_tokens=args.max_new_tokens,
+                                      load_in_4bit=args.load_in_4bit)
         summary = run_suite(model, args.tasks, args.out,
                             max_steps=args.max_steps,
                             max_new_tokens=args.max_new_tokens,

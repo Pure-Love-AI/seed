@@ -26,6 +26,15 @@ python -m workshop run --task "Make the tests in bugfix pass. Do not edit the te
 Model default: `Qwen/Qwen2.5-Coder-3B-Instruct` (bf16, ~6 GB VRAM on the RTX 3060).
 Local picks: `Qwen/Qwen2.5-Coder-3B-Instruct` (best shown), `Qwen/Qwen2.5-1.5B-Instruct` (small/fast smoke) — see blueprint §3.
 
+### 7B in 4-bit on the RTX 3060 (12 GB)
+
+```powershell
+python -m pip install bitsandbytes
+python -m workshop eval --tasks tasks --out runs\suite_7b_q4 --model Qwen/Qwen2.5-Coder-7B-Instruct --load-in-4bit --max-steps 10 --max-new-tokens 300
+```
+
+`--load-in-4bit` uses bitsandbytes NF4 (double quant, bf16 compute) with `device_map="auto"`; the `vram_report` in summaries includes `"quantization": "4bit-nf4"`.
+
 ## Layout
 
 | Path | What |
