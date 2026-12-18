@@ -1,0 +1,48 @@
+=== FILE: stats.py ===
+```python
+"""Mean and median helpers."""
+
+
+def mean(numbers):
+    if not numbers:
+        raise ValueError("Cannot calculate mean of an empty list")
+    total = sum(numbers)
+    return total / len(numbers)
+
+
+def median(numbers):
+    if not numbers:
+        raise ValueError("Cannot calculate median of an empty list")
+    ordered = sorted(numbers)
+    mid = len(ordered) // 2
+    if len(ordered) % 2 == 0:
+        return (ordered[mid - 1] + ordered[mid]) / 2
+    else:
+        return ordered[mid]
+```
+
+=== FILE: test_stats.py ===
+```python
+import unittest
+
+from stats import mean, median
+
+
+class TestStats(unittest.TestCase):
+    def test_mean(self):
+        self.assertEqual(mean([1, 2, 3]), 2)
+
+    def test_mean_empty(self):
+        with self.assertRaises(ValueError):
+            mean([])
+
+    def test_median_odd(self):
+        self.assertEqual(median([3, 1, 2]), 2)
+
+    def test_median_even(self):
+        self.assertEqual(median([1, 2, 3, 4]), 2.5)
+
+    def test_median_empty(self):
+        with self.assertRaises(ValueError):
+            median([])
+```

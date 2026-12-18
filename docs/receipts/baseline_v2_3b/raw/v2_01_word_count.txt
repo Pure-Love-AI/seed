@@ -1,0 +1,46 @@
+=== FILE: solution.py ===
+```python
+"""Count whitespace-separated words."""
+import re
+
+
+def word_count(text):
+    # Use regex to split the text into words, ignoring extra spaces
+    words = re.findall(r'\b\w+\b', text)
+    return len(words)
+```
+
+=== FILE: test_solution.py ===
+```python
+import unittest
+
+from solution import word_count
+
+
+class TestWordCount(unittest.TestCase):
+    def test_counts_every_word_including_repeats(self):
+        self.assertEqual(word_count("one two three"), 3)
+        self.assertEqual(word_count("a a a"), 3)
+
+    def test_empty(self):
+        self.assertEqual(word_count(""), 0)
+
+    def test_extra_spaces(self):
+        self.assertEqual(word_count("  hi  there "), 2)
+
+    def test_punctuation(self):
+        self.assertEqual(word_count("hello, world!"), 2)
+
+    def test_numbers(self):
+        self.assertEqual(word_count("1 2 3"), 3)
+
+    def test_mixed_case(self):
+        self.assertEqual(word_count("Hello World"), 2)
+
+    def test_unicode(self):
+        self.assertEqual(word_count("こんにちは世界"), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
+```

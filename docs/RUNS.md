@@ -171,9 +171,51 @@ Summary + raw replies: `docs/receipts/baseline_3b/`.
   verification receipts, and the sha256 tamper guard. A capability uplift, if any, must be shown
   on harder/multi-file tasks (suite v2) where raw one-shot cannot fit or self-correct.
 
+## Suite v2 — 6 harder tasks (clearer names, multi-file, edge cases), 3B bf16
+
+Suite v2 lives in `tasks_v2/` (suite v1 untouched): `v2_01_word_count` (same bug as t05 with the
+renamed test `test_counts_every_word_including_repeats`), `v2_02_shop_discount` (multi-file
+pricing/inventory), `v2_03_log_report` (parser/report interplay), `v2_04_paginate` (1-based pages +
+validation), `v2_05_bank_account` (withdraw validation/history), `v2_06_stats` (empty/even edges).
+Receipts: `docs/receipts/suite_v2_3b/` (Workshop) and `docs/receipts/baseline_v2_3b/` (baseline).
+
+| run (same 3B bf16 weights) | verified | pass rate | verified wall | notes |
+|---|---|---|---|---|
+| **Workshop** (up to 10 steps, tools, pytest gate, tamper guard) | **5 / 6** | **83.3%** | 16.1–47.5 s | failed `v2_03_log_report` (10 steps, 144.6 s) |
+| **Bare 3B one-shot** (no tools, files in prompt, file-block reply, original tests) | **3 / 6** | **50.0%** | 6.8–16.8 s | passed v2_01, v2_05, v2_06; failed v2_02/03/04 |
+
+Workshop per-task (all tests unchanged):
+
+| task | verified | steps | wall s |
+|---|---|---|---|
+| v2_01_word_count | yes | 5 | 21.2 |
+| v2_02_shop_discount | yes | 5 | 16.1 |
+| v2_03_log_report | **no** | 10 | 144.6 |
+| v2_04_paginate | yes | 7 | 24.4 |
+| v2_05_bank_account | yes | 9 | 47.5 |
+| v2_06_stats | yes | 7 | 31.4 |
+
+VRAM receipt: 6002.6 MB allocated, 10858.0 MB peak reserved of 12287.4 MB (the peak came during a
+stalled 91.8 s generation on v2_03).
+
+Honest notes:
+- **First measured pass-rate uplift from the Workshop:** +2/6 (50% → 83.3%) over the bare one-shot
+  3B with identical weights. Small n (6 tasks) and the baseline is one-shot-only by design — treat
+  it as a signal, not a law.
+- **t05 diagnosis confirmed:** with the unambiguous test name `test_counts_every_word_including_repeats`,
+  bare 3B fixed the exact same `len(set(...))` code and the Workshop passed it. The old method name
+  was the culprit.
+- Baseline protocol: bare model gets every file in one prompt and replies with `=== FILE: path ===`
+  code blocks; only non-test files are applied to a fresh copy; graded on original tests; test blocks
+  in its reply are ignored (recorded). It echoed buggy `pricing.py` unchanged on v2_02 and failed
+  v2_03/v2_04.
+- Workshop's one failure `v2_03_log_report`: model read tests and both files, tried parser/report
+  edits, but never removed the `.lower()` mismatch; one generation stalled 91.8 s; max steps 10;
+  `verified: false`, tests untouched.
+
 ## Next
 
-- Suite v2: fix the ambiguous t05 test name, add harder + multi-file tasks, leave v1 untouched.
-  Measure bare one-shot vs Workshop on v2 to see if the loop earns its keep.
-- Try one larger 4-bit speaker (14B-class) against suite v2 only if it adds signal beyond 3B.
-- Memory/retrieval over prior receipts; publish suite v2 traces when it exists.
+- 7B-Q4 on suite v2 for comparison (optional; 3B stays the default).
+- Suite v3: longer multi-file tasks, held-out tests; keep one fixed split.
+- Memory/retrieval over prior receipts; LoRA fine-tune of the speaker on verified traces as a
+  separate experiment with the baseline re-measured.

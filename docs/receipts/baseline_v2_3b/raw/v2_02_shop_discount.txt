@@ -1,0 +1,45 @@
+=== FILE: inventory.py ===
+```python
+"""Inventory totals."""
+
+from pricing import apply_discount
+
+
+def total_value(items, discount_percent=0):
+    """Sum price * quantity for (price, quantity) pairs, after discount."""
+    return sum(apply_discount(price, discount_percent) * qty for price, qty in items)
+```
+
+=== FILE: pricing.py ===
+```python
+"""Pricing helpers for the tiny shop."""
+
+
+def apply_discount(price, percent):
+    """Return price after a percentage discount (e.g. percent=10 -> 10% off)."""
+    return price * (1 - percent)
+```
+
+=== FILE: test_shop.py ===
+```python
+import unittest
+
+from inventory import total_value
+from pricing import apply_discount
+
+
+class TestShop(unittest.TestCase):
+    def test_apply_discount(self):
+        self.assertAlmostEqual(apply_discount(100, 10), 90.0)
+        self.assertAlmostEqual(apply_discount(50, 0), 50.0)
+
+    def test_total_value_no_discount(self):
+        self.assertAlmostEqual(total_value([(100, 2), (50, 1)]), 250.0)
+
+    def test_total_value_with_discount(self):
+        self.assertAlmostEqual(total_value([(100, 2), (50, 1)], 10), 225.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
+```

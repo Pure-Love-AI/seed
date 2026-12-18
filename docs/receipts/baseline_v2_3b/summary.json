@@ -1,0 +1,107 @@
+{
+  "suite": "tasks_v2",
+  "baseline": "one-shot bare speaker, no tools, JSON file-map reply",
+  "tasks": 6,
+  "passed": 3,
+  "pass_rate": 0.5,
+  "rows": [
+    {
+      "task": "v2_01_word_count",
+      "verified": true,
+      "tests_unchanged": true,
+      "ignored_test_blocks": [
+        "test_solution.py"
+      ],
+      "wall_seconds": 16.8,
+      "returncode": 0,
+      "files_written": [
+        "solution.py"
+      ],
+      "files_parsed": true,
+      "final": null
+    },
+    {
+      "task": "v2_02_shop_discount",
+      "verified": false,
+      "tests_unchanged": true,
+      "ignored_test_blocks": [
+        "test_shop.py"
+      ],
+      "wall_seconds": 15.0,
+      "returncode": 1,
+      "files_written": [
+        "inventory.py",
+        "pricing.py"
+      ],
+      "files_parsed": true,
+      "final": null
+    },
+    {
+      "task": "v2_03_log_report",
+      "verified": false,
+      "tests_unchanged": true,
+      "ignored_test_blocks": [
+        "test_report.py"
+      ],
+      "wall_seconds": 22.6,
+      "returncode": 1,
+      "files_written": [
+        "parser.py",
+        "report.py"
+      ],
+      "files_parsed": true,
+      "final": null
+    },
+    {
+      "task": "v2_04_paginate",
+      "verified": false,
+      "tests_unchanged": true,
+      "ignored_test_blocks": [
+        "test_pagination.py"
+      ],
+      "wall_seconds": 14.8,
+      "returncode": 1,
+      "files_written": [
+        "pagination.py"
+      ],
+      "files_parsed": true,
+      "final": null
+    },
+    {
+      "task": "v2_05_bank_account",
+      "verified": true,
+      "tests_unchanged": true,
+      "ignored_test_blocks": [],
+      "wall_seconds": 6.8,
+      "returncode": 0,
+      "files_written": [
+        "bank.py"
+      ],
+      "files_parsed": true,
+      "final": null
+    },
+    {
+      "task": "v2_06_stats",
+      "verified": true,
+      "tests_unchanged": true,
+      "ignored_test_blocks": [
+        "test_stats.py"
+      ],
+      "wall_seconds": 12.2,
+      "returncode": 0,
+      "files_written": [
+        "stats.py"
+      ],
+      "files_parsed": true,
+      "final": null
+    }
+  ],
+  "vram": {
+    "device": "NVIDIA GeForce RTX 3060",
+    "cuda": true,
+    "quantization": "bf16",
+    "vram_allocated_mb": 6002.6,
+    "vram_reserved_mb": 6236.0,
+    "vram_total_mb": 12287.4
+  }
+}

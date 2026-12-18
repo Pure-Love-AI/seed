@@ -1,0 +1,60 @@
+=== FILE: parser.py ===
+```python
+"""Log line parser. Lines look like: '2026-01-01T00:00:00 [ERROR] disk full'."""
+import re
+
+def parse_line(line):
+    match = re.match(r'(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}) \[(ERROR|INFO)\] (.+)', line)
+    if match:
+        when, level, message = match.groups()
+        return {"when": when, "level": level.lower(), "message": message}
+    else:
+        raise ValueError(f"Invalid log line: {line}")
+```
+
+=== FILE: report.py ===
+```python
+"""Summaries over parsed log lines."""
+
+from parser import parse_line
+
+
+def count_errors(lines):
+    return sum(1 for line in lines if parse_line(line)["level"] == "error")
+
+
+def error_messages(lines):
+    return [parse_line(line)["message"] for line in lines
+            if parse_line(line)["level"] == "error"]
+```
+
+=== FILE: test_report.py ===
+```python
+import unittest
+
+from parser import parse_line
+from report import count_errors, error_messages
+
+LINES = [
+    "2026-01-01T00:00:00 [ERROR] disk full",
+    "2026-01-01T00:00:01 [INFO] started",
+    "2026-01-01T00:00:02 [ERROR] timeout",
+]
+
+
+class TestLogs(unittest.TestCase):
+    def test_parse_line(self):
+        parsed = parse_line(LINES[0])
+        self.assertEqual(parsed["level"], "error")
+        self.assertEqual(parsed["message"], "disk full")
+
+    def test_count_errors(self):
+        self.assertEqual(count_errors(LINES), 2)
+
+    def test_error_messages(self):
+        self.assertEqual(error_messages(LINES), ["disk full", "timeout"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+```

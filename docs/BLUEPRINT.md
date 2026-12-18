@@ -112,8 +112,12 @@ Implemented in `workshop/`:
   untouched. **Bare-speaker baseline** (same 3B, one-shot, code+tests in prompt, no
   tools) also scored **7/8** with the same t05 failure → on suite v1 the workshop adds
   autonomy, sandboxing, receipts and the tamper guard, not pass-rate; capability uplift
-  must be measured on suite v2 (harder/multi-file). Next: suite v2; per-task receipts
-  stay the measure.
+  must be measured on suite v2 (harder/multi-file). **Suite v2 result:** Workshop 3B
+  **5/6 (83.3%)** vs bare one-shot 3B **3/6 (50.0%)** — first measured pass-rate uplift
+  (+2 tasks) with identical weights, small n; t05 diagnosis confirmed (clear test name →
+  both pass `v2_01`); the one Workshop failure is `v2_03_log_report`. Next: 7B-Q4 on v2
+  (optional), suite v3 (longer multi-file, held-out tests), memory over receipts, LoRA
+  on verified traces as a separate experiment.
 - **P2 — memory + receipts:** persistent ledger & notes; retrieval of prior tasks;
   every final claim cites a `run_tests` receipt (like ChemLean's premise ledger).
 - **P3 — bigger code workshop:** git worktrees, multi-file patches, `py_compile`

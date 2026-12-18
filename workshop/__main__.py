@@ -38,6 +38,14 @@ def main(argv=None):
     e.add_argument("--load-in-4bit", action="store_true",
                    help="load the speaker in 4-bit NF4 via bitsandbytes (CUDA; needed for 7B on 12 GB)")
 
+    b = sub.add_parser("baseline", help="one-shot bare-speaker baseline on a suite (no tools)")
+    b.add_argument("--tasks", default="tasks_v2")
+    b.add_argument("--out", default="runs/baseline_v2")
+    b.add_argument("--model", default="Qwen/Qwen2.5-Coder-3B-Instruct")
+    b.add_argument("--max-new-tokens", type=int, default=512)
+    b.add_argument("--load-in-4bit", action="store_true",
+                   help="load the speaker in 4-bit NF4 via bitsandbytes")
+
     args = p.parse_args(argv)
 
     if args.cmd == "run":
@@ -82,6 +90,21 @@ def main(argv=None):
                             max_steps=args.max_steps,
                             max_new_tokens=args.max_new_tokens,
                             timeout=args.timeout)
+        if hasattr(model, "vram_report"):
+            print("[seed] vram:", json.dumps(model.vram_report()), file=sys.stderr)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.cmd == "baseline":
+        from .baseline import run_baseline
+        from .model import TransformersChatModel
+
+        print(f"[seed] loading speaker: {args.model}", file=sys.stderr)
+        model = TransformersChatModel(model_id=args.model,
+                                      max_new_tokens=args.max_new_tokens,
+                                      load_in_4bit=args.load_in_4bit)
+        summary = run_baseline(model, args.tasks, args.out,
+                               max_new_tokens=args.max_new_tokens)
         if hasattr(model, "vram_report"):
             print("[seed] vram:", json.dumps(model.vram_report()), file=sys.stderr)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
